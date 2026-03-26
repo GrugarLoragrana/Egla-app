@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1469C8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EGLA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="EGLA">
+<link rel="apple-touch-icon" id="apple-icon">
+<link rel="apple-touch-startup-image" id="splash-icon">
+<link rel="manifest" id="pwa-manifest">
+<title>EGLA Problem Solver</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --teal:#2AA8A0;--teal-l:#E6F5F4;--teal-d:#1D7A74;
+  --blue:#1469C8;--blue-l:#E6F0FB;
+  --steel:#1C2227;--steel-m:#3A4A54;--steel-l:#5C7080;
+  --silver:#F0F2F3;--silver-d:#DDE2E6;
+  --red:#C0392B;--red-l:#FDECEA;
+  --amber:#C07000;--amber-l:#FEF3E0;
+  --green:#2E8B57;--green-l:#E6F4ED;
+  --white:#fff;--text:#1C2227;--text-s:#5C7080;
+  --r:12px;
+  --sab:env(safe-area-inset-bottom,0px);
+  --sat:env(safe-area-inset-top,0px);
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--silver);color:var(--text);font-size:14px;line-height:1.5;display:flex;justify-content:center}
+.phone{width:100%;max-width:430px;height:100%;background:var(--silver);display:flex;flex-direction:column;overflow:hidden}
+.screen{display:none;flex-direction:column;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(74px + var(--sab))}
+.screen.active{display:flex}
+.screen.noscroll{overflow:hidden;padding-bottom:0}
+.hdr{background:var(--steel);padding:14px 16px 12px;position:sticky;top:0;z-index:10;padding-top:max(14px,var(--sat))}
+.hdr-title{font-size:17px;font-weight:700;color:#fff}
+.hdr-sub{font-size:12px;color:var(--steel-l);margin-top:1px}
+.back-btn{background:none;border:none;color:#5BB8FF;font-size:14px;cursor:pointer;padding:4px 0;display:flex;align-items:center}
+.back-btn::before{content:'‹';font-size:22px;line-height:1;margin-right:2px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--steel);border-top:2px solid var(--teal);display:flex;z-index:20;padding-bottom:var(--sab)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 10px;background:none;border:none;cursor:pointer;color:var(--steel-l);font-size:10px;transition:color .15s}
+.nav-btn.active{color:var(--teal)}
+.nav-icon{font-size:22px;line-height:1}
+.btn{display:block;width:100%;padding:13px 16px;border-radius:10px;border:none;font-size:14px;font-weight:600;cursor:pointer;text-align:center;transition:opacity .15s;-webkit-appearance:none}
+.btn:active{opacity:.8}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-outline{background:none;border:1.5px solid var(--silver-d);color:var(--text)}
+.btn-ghost{background:none;border:none;color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;padding:8px 0;width:100%;text-align:center}
+.mt8{margin-top:8px}
+input,textarea,select{width:100%;padding:10px 12px;border:1.5px solid var(--silver-d);border-radius:8px;font-size:16px;font-family:inherit;background:var(--white);color:var(--text);outline:none;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--teal)}
+label{font-size:11px;font-weight:700;color:var(--text-s);margin-bottom:4px;display:block;text-transform:uppercase;letter-spacing:.4px}
+.field{margin-bottom:14px}
+textarea{resize:none}
+.prio-row{display:flex;gap:8px}
+.t-btn{flex:1;padding:9px 4px;border-radius:8px;border:1.5px solid #ccc;background:var(--white);font-size:12px;font-weight:600;cursor:pointer;color:var(--text-s);transition:all .15s}
+.t-btn.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+.badge-teal{background:var(--teal-l);color:var(--teal-d)}
+.badge-red{background:var(--red-l);color:var(--red)}
+.badge-amber{background:var(--amber-l);color:var(--amber)}
+.badge-green{background:var(--green-l);color:var(--green)}
+.chat-area{padding:12px;display:flex;flex-direction:column;gap:10px;padding-bottom:100px}
+.msg{max-width:90%;padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.6;white-space:pre-wrap}
+.msg-ai{background:var(--white);border:1px solid var(--silver-d);align-self:flex-start;border-bottom-left-radius:4px}
+.msg-user{background:var(--steel);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg-saved{background:var(--teal-l);border:1px solid var(--teal);align-self:stretch;border-radius:8px;font-size:11px;color:var(--teal-d);padding:7px 11px;font-weight:600}
+.msg-feedback{background:var(--green-l);border:1px solid var(--green);align-self:stretch;border-radius:12px;padding:12px 14px;margin-top:4px}
+.chat-bar{position:fixed;bottom:calc(58px + var(--sab));left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--silver);padding:8px 12px;display:flex;gap:8px;border-top:1px solid var(--silver-d);z-index:9}
+.chat-bar input{flex:1;border-radius:20px;font-size:14px}
+.send-btn{width:38px;height:38px;border-radius:50%;background:var(--teal);color:#fff;border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mic-btn{width:38px;height:38px;border-radius:50%;background:var(--steel-m);color:#fff;border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mic-btn.recording{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.sol-card{background:var(--white);border-radius:var(--r);border:1px solid var(--silver-d);border-left:4px solid var(--teal);padding:13px 14px;margin:0 12px 10px;cursor:pointer;transition:transform .1s}
+.sol-card:active{transform:scale(.98)}
+.sol-problema{font-size:12px;font-weight:700;color:var(--teal-d);margin-bottom:3px}
+.sol-preview{font-size:12px;color:var(--text-s);line-height:1.4}
+.sol-meta{font-size:10px;color:#aaa;margin-top:5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.detail-block{background:var(--white);border-radius:var(--r);border:1px solid var(--silver-d);padding:14px;margin:0 12px 10px}
+.detail-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-s);margin-bottom:5px}
+.detail-text{font-size:13px;line-height:1.6;white-space:pre-wrap;color:var(--text)}
+.divlbl{font-size:11px;font-weight:700;color:var(--text-s);text-transform:uppercase;letter-spacing:.6px;padding:14px 16px 6px}
+.card{background:var(--white);border-radius:var(--r);border:1px solid var(--silver-d);padding:14px 16px;margin:0 12px 10px}
+.profile-stat{background:var(--white);border-radius:var(--r);border:1px solid var(--silver-d);padding:12px 14px;text-align:center}
+.profile-stat-val{font-size:22px;font-weight:700;color:var(--teal)}
+.profile-stat-lbl{font-size:11px;color:var(--text-s);margin-top:2px;text-transform:uppercase;letter-spacing:.3px}
+.err-box{display:none;margin-top:10px;background:#FDECEA;border:1px solid #f5c1c1;color:#C0392B;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600;text-align:center}
+#install-banner{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--blue);color:#fff;padding:12px 16px;z-index:999;font-size:13px;align-items:center;gap:10px}
+#install-banner button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0}
+.close-banner{background:none!important;border:none!important;color:rgba(255,255,255,.7)!important;font-size:18px!important;cursor:pointer;margin-left:auto;padding:0 4px!important}
+.typing{display:flex;gap:4px;align-items:center;padding:4px 0}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--steel-l);animation:blink 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.empty-state{text-align:center;padding:40px 24px;color:var(--text-s);font-size:13px}
+.loading{text-align:center;padding:24px;color:var(--text-s);font-size:13px}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<div id="install-banner">
+  <span>📲</span><span style="flex:1">Installa EGLA sul tuo dispositivo</span>
+  <button onclick="installApp()">Installa</button>
+  <button class="close-banner" onclick="document.getElementById('install-banner').style.display='none'">✕</button>
+</div>
+
+<!-- Banner iOS -->
+<div id="ios-banner" style="display:none;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--steel);color:#fff;padding:14px 16px;z-index:999;border-top:2px solid var(--teal);border-radius:16px 16px 0 0">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+    <div style="font-size:14px;font-weight:700">📲 Installa EGLA su iPhone</div>
+    <button onclick="document.getElementById('ios-banner').style.display='none'" style="background:none;border:none;color:var(--steel-l);font-size:20px;cursor:pointer">✕</button>
+  </div>
+  <div style="font-size:12px;color:var(--steel-l);line-height:1.7">
+    1. Tocca l'icona <strong style="color:#fff">Condividi</strong> ↑ in basso al centro<br>
+    2. Scorri e tocca <strong style="color:#fff">"Aggiungi a schermata Home"</strong><br>
+    3. Tocca <strong style="color:#fff">"Aggiungi"</strong> in alto a destra
+  </div>
+</div>
+
+<!-- SPLASH -->
+<div class="screen active noscroll" id="s-splash" style="background:var(--blue);align-items:center;justify-content:center">
+  <svg viewBox="0 0 200 230" width="140" style="display:block;margin:0 auto">
+    <g transform="translate(100,72)">
+      <g stroke="#ccc" stroke-width="2.2" stroke-linecap="round">
+        <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(0)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(15)"/>
+        <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(30)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(45)"/>
+        <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(60)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(75)"/>
+        <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(90)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(105)"/>
+        <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(120)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(135)"/>
+        <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(150)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(165)"/>
+        <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(180)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(195)"/>
+        <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(210)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(225)"/>
+        <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(240)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(255)"/>
+        <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(270)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(285)"/>
+        <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(300)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(315)"/>
+        <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(330)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(345)"/>
+      </g>
+      <circle r="50" fill="none" stroke="#aaa" stroke-width="1"/>
+      <circle r="36" fill="none" stroke="#bbb" stroke-width="1"/>
+    </g>
+    <text x="100" y="178" text-anchor="middle" font-family="'Gill Sans','Trebuchet MS',Arial,sans-serif" font-size="52" font-weight="700" letter-spacing="4" fill="#2AA8A0">EGLA</text>
+    <text x="100" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" letter-spacing="2.5" fill="#aaa">EUROGROUP LAMINATIONS</text>
+  </svg>
+  <div style="margin-top:24px;color:rgba(255,255,255,.5);font-size:12px" id="splash-msg">Connessione al cloud...</div>
+</div>
+
+<!-- REGISTRAZIONE -->
+<div class="screen" id="s-registrazione" style="background:var(--blue);padding-bottom:0">
+  <div style="padding:max(36px,var(--sat)) 24px 20px;text-align:center">
+    <svg viewBox="0 0 200 230" width="100" style="display:block;margin:0 auto">
+      <g transform="translate(100,72)">
+        <g stroke="#ccc" stroke-width="2.2" stroke-linecap="round">
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(0)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(60)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(120)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(180)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(240)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(300)"/>
+        </g>
+        <circle r="50" fill="none" stroke="#aaa" stroke-width="1"/>
+        <circle r="36" fill="none" stroke="#bbb" stroke-width="1"/>
+      </g>
+      <text x="100" y="178" text-anchor="middle" font-family="'Gill Sans','Trebuchet MS',Arial,sans-serif" font-size="52" font-weight="700" letter-spacing="4" fill="#2AA8A0">EGLA</text>
+    </svg>
+    <div style="font-size:12px;color:rgba(255,255,255,.7);margin-top:8px;font-weight:600;text-transform:uppercase;letter-spacing:1px">Primo accesso</div>
+  </div>
+  <div style="background:#fff;border-radius:24px 24px 0 0;padding:24px 20px 36px;flex:1;overflow-y:auto">
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px">Crea il tuo profilo</div>
+    <div style="font-size:12px;color:var(--text-s);margin-bottom:18px">La matricola sarà il tuo ID permanente</div>
+    <div class="field"><label>Nome *</label><input type="text" id="r-nome" placeholder="es. Marco"></div>
+    <div class="field"><label>Cognome *</label><input type="text" id="r-cognome" placeholder="es. Rossi"></div>
+    <div class="field"><label>Matricola * (ID accesso)</label>
+      <input type="text" id="r-matricola" placeholder="es. EG-1 oppure EG-42 oppure EG-0847" style="font-weight:700;letter-spacing:1px">
+      <div style="font-size:11px;color:var(--text-s);margin-top:4px">Formato: EG- seguito dal tuo numero (es. EG-5, EG-123, EG-0847)</div>
+    </div>
+    <div class="field"><label>Reparto *</label>
+      <select id="r-reparto">
+        <option value="">— seleziona —</option>
+        <option>Attrezzeria</option><option>Produzione Tranceria</option>
+        <option>Reparto Qualità</option><option>Reparto 4.1</option>
+        <option>Reparto 4.2</option><option>Reparto 4.3</option>
+      </select>
+    </div>
+    <div class="field"><label>Mansione *</label>
+      <select id="r-mansione">
+        <option value="">— seleziona —</option>
+        <option>Attrezzista</option><option>Operatore macchina</option>
+        <option>Manutentore</option><option>Capoturno</option>
+        <option>Responsabile qualità</option><option>Ingegnere di processo</option>
+        <option>Altro</option>
+      </select>
+    </div>
+    <div class="field"><label>Telefono</label><input type="tel" id="r-tel" placeholder="+39 333 1234567"></div>
+    <div class="field">
+      <label>🔑 Codice di registrazione *</label>
+      <input type="password" id="r-code" placeholder="Codice fornito dall'azienda">
+      <div style="font-size:11px;color:var(--text-s);margin-top:4px">Richiedi il codice al tuo responsabile</div>
+    </div>
+    <button class="btn btn-blue" onclick="doRegistrazione()">Registrati e accedi →</button>
+    <div class="err-box" id="r-error"></div>
+    <button class="btn-ghost mt8" onclick="goScreen('s-login')">Ho già un account</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen" id="s-login" style="background:var(--blue);padding-bottom:0">
+  <div style="padding:max(48px,var(--sat)) 24px 28px;text-align:center">
+    <svg viewBox="0 0 200 230" width="140" style="display:block;margin:0 auto">
+      <g transform="translate(100,72)">
+        <g stroke="#ccc" stroke-width="2.2" stroke-linecap="round">
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(0)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(15)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(30)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(45)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(60)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(75)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(90)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(105)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(120)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(135)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(150)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(165)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(180)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(195)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(210)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(225)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(240)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(255)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(270)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(285)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(300)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(315)"/>
+          <line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(330)"/><line x1="0" y1="-38" x2="0" y2="-46" transform="rotate(345)"/>
+        </g>
+        <circle r="50" fill="none" stroke="#aaa" stroke-width="1"/>
+        <circle r="36" fill="none" stroke="#bbb" stroke-width="1"/>
+      </g>
+      <text x="100" y="178" text-anchor="middle" font-family="'Gill Sans','Trebuchet MS',Arial,sans-serif" font-size="52" font-weight="700" letter-spacing="4" fill="#2AA8A0">EGLA</text>
+      <text x="100" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" letter-spacing="2.5" fill="#aaa">EUROGROUP LAMINATIONS</text>
+    </svg>
+  </div>
+  <div style="background:#fff;border-radius:24px 24px 0 0;padding:28px 20px 36px;flex:1">
+    <div style="font-size:15px;font-weight:700;margin-bottom:16px">Accedi con la tua matricola</div>
+    <div class="field"><label>Matricola (ID)</label>
+      <input type="text" id="l-matricola" placeholder="es. EG-0847" style="font-weight:700;letter-spacing:1px">
+    </div>
+    <div class="field"><label>Turno</label>
+      <div class="prio-row">
+        <button class="t-btn sel" id="t0" onclick="selTurno(0,'Mattino')">🌅 Mattino</button>
+        <button class="t-btn" id="t1" onclick="selTurno(1,'Pomeriggio')">☀️ Pomeriggio</button>
+        <button class="t-btn" id="t2" onclick="selTurno(2,'Notte')">🌙 Notte</button>
+        <button class="t-btn" id="t3" onclick="selTurno(3,'Giornata')">🏭 Giornata</button>
+      </div>
+    </div>
+    <button class="btn btn-blue mt8" onclick="doLogin()">Accedi</button>
+    <div class="err-box" id="l-error"></div>
+    <button class="btn-ghost mt8" onclick="goScreen('s-registrazione')">Primo accesso? Registrati</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="s-home">
+  <div class="hdr">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div class="hdr-title">EGLA Problem Solver</div>
+        <div class="hdr-sub" id="op-info">Turno Mattino</div>
+      </div>
+      <div id="avatar-circle" onclick="goNav('s-profilo',document.getElementById('nav-profilo'))" style="width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;cursor:pointer">EG</div>
+    </div>
+  </div>
+  <div style="padding:16px 12px 4px;display:flex;flex-direction:column;gap:12px">
+    <div onclick="goScreen('s-ai')" style="background:var(--teal);border-radius:var(--r);padding:20px;cursor:pointer;display:flex;align-items:center;gap:16px">
+      <div style="font-size:34px;line-height:1">🤖</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:#fff">AI Diagnostics</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.8);margin-top:2px">Esperto stampi tranciatura · rotori & statori</div>
+      </div>
+    </div>
+    <div onclick="goNav('s-trig',document.getElementById('nav-trig'))" style="background:var(--steel);border-radius:var(--r);padding:20px;cursor:pointer;display:flex;align-items:center;gap:16px">
+      <div style="font-size:34px;line-height:1">📐</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:#fff">Trigonometria</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:2px">Calcoli geometrici per lavorazioni meccaniche</div>
+      </div>
+    </div>
+  </div>
+  <div class="divlbl">☁️ Ultime soluzioni nel cloud</div>
+  <div id="home-cloud-list"><div class="loading">⏳ Caricamento...</div></div>
+</div>
+
+<!-- AI DIAGNOSTICS -->
+<div class="screen" id="s-ai">
+  <div class="hdr">
+    <button class="back-btn" onclick="goBack()">Indietro</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+      <div class="hdr-title">🤖 AI Diagnostics</div>
+      <span class="badge badge-teal" style="font-size:10px">● online</span>
+    </div>
+    <div class="hdr-sub">Esperto stampi tranciatura — rotori & statori</div>
+  </div>
+  <div class="chat-area" id="chat-messages">
+    <div class="msg msg-ai">Descrivi il problema che hai sullo stampo o sulla macchina. Ti dico subito cosa fare. 🔩</div>
+    <div>
+      <div style="font-size:11px;color:var(--text-s);margin-bottom:7px;font-weight:700;text-transform:uppercase;letter-spacing:.3px">Problemi frequenti</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <button onclick="quickMsg('Bave eccessive sui lamierini tranciati')" style="background:var(--red-l);color:var(--red);border:1px solid #f5c1c1;border-radius:16px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer">🔴 Bave eccessive</button>
+        <button onclick="quickMsg('Usura prematura del punzone')" style="background:var(--red-l);color:var(--red);border:1px solid #f5c1c1;border-radius:16px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer">🔴 Usura punzone</button>
+        <button onclick="quickMsg('Problemi di impilamento lamierini rotore')" style="background:var(--amber-l);color:var(--amber);border:1px solid #f5d9a0;border-radius:16px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer">🟡 Impilamento rotore</button>
+        <button onclick="quickMsg('Dimensioni fuori tolleranza sul pacco statore')" style="background:var(--amber-l);color:var(--amber);border:1px solid #f5d9a0;border-radius:16px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer">🟡 Tolleranze statore</button>
+        <button onclick="quickMsg('Rottura del punzone durante la tranciatura')" style="background:var(--red-l);color:var(--red);border:1px solid #f5c1c1;border-radius:16px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer">🔴 Rottura punzone</button>
+        <button onclick="quickMsg('Incollaggio dei lamierini nello stampo')" style="background:var(--blue-l);color:var(--blue);border:1px solid #b5d4f4;border-radius:16px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer">🔵 Incollaggio stampo</button>
+      </div>
+    </div>
+  </div>
+  <div class="chat-bar" id="chat-bar" style="display:none">
+    <button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+    <input type="text" id="chat-in" placeholder="Scrivi o parla il problema..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="send-btn" onclick="sendChat()">↑</button>
+  </div>
+</div>
+
+<!-- FEEDBACK -->
+<div class="screen" id="s-feedback">
+  <div class="hdr">
+    <button class="back-btn" onclick="goBack()">Indietro</button>
+    <div class="hdr-title" style="margin-top:4px">✍️ Come hai risolto?</div>
+    <div class="hdr-sub">Racconta la soluzione adottata — aiuta i colleghi</div>
+  </div>
+  <div style="padding:14px 12px">
+    <div style="background:var(--steel);border-radius:var(--r);padding:12px 14px;margin-bottom:14px">
+      <div style="font-size:10px;font-weight:700;color:#5BB8FF;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Problema analizzato</div>
+      <div style="font-size:13px;color:#fff;line-height:1.4" id="feedback-problema">—</div>
+    </div>
+    <div class="field">
+      <label>Come hai risolto concretamente? *</label>
+      <textarea rows="4" id="feedback-testo" placeholder="Es: Ho sostituito il punzone n.3, regolato il gioco a 0.04mm..."></textarea>
+    </div>
+    <div class="field">
+      <label>Tempo di risoluzione</label>
+      <select id="feedback-tempo">
+        <option value="">— seleziona —</option>
+        <option>Meno di 30 minuti</option>
+        <option>30 min — 1 ora</option>
+        <option>1 — 3 ore</option>
+        <option>Più di 3 ore</option>
+        <option>Risolto in più giorni</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>La soluzione dell'AI era corretta?</label>
+      <div class="prio-row">
+        <button class="t-btn" id="v-si" onclick="selValutazione('si')">✅ Sì</button>
+        <button class="t-btn" id="v-parziale" onclick="selValutazione('parziale')">🔶 Parziale</button>
+        <button class="t-btn" id="v-no" onclick="selValutazione('no')">❌ No</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Oppure registra vocalmente</label>
+      <button class="btn btn-outline" id="feedback-mic-btn" onclick="toggleFeedbackMic()" style="display:flex;align-items:center;justify-content:center;gap:8px">
+        <span>🎤</span><span id="feedback-mic-label">Inizia registrazione vocale</span>
+      </button>
+      <div id="feedback-transcript" style="display:none;margin-top:8px;background:var(--teal-l);border:1px solid var(--teal);border-radius:8px;padding:10px;font-size:13px;color:var(--teal-d)"></div>
+    </div>
+    <button class="btn btn-green" onclick="salvaFeedback()">☁️ Salva nel cloud</button>
+    <button class="btn btn-outline mt8" onclick="goHome()">Salta — salva solo la soluzione AI</button>
+    <div class="err-box" id="feedback-error"></div>
+  </div>
+</div>
+
+<!-- TRIGONOMETRIA -->
+<div class="screen" id="s-trig">
+  <div class="hdr">
+    <button class="back-btn" onclick="goBack()">Indietro</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+      <div class="hdr-title">📐 Trigonometria</div>
+      <span class="badge badge-teal" style="font-size:10px">● online</span>
+    </div>
+    <div class="hdr-sub">Calcoli geometrici per lavorazioni meccaniche</div>
+  </div>
+  <div class="chat-area" id="trig-messages">
+    <div class="msg msg-ai">Dimmi il tuo problema di calcolo — angoli, distanze, inclinazioni, quote — ti do la formula e il risultato passo per passo. 📐</div>
+    <div>
+      <div style="font-size:11px;color:var(--text-s);margin-bottom:7px;font-weight:700;text-transform:uppercase;letter-spacing:.3px">Calcoli frequenti</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <button onclick="trigMsg('Devo trovare la misura di una corda su un cerchio, ho il raggio e langolo al centro')" style="background:var(--teal-l);color:var(--teal-d);border:1px solid var(--teal);border-radius:16px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer">⭕ Corda su cerchio</button>
+        <button onclick="trigMsg('Devo calcolare laltezza di un triangolo isoscele conoscendo la base e langolo')" style="background:var(--teal-l);color:var(--teal-d);border:1px solid var(--teal);border-radius:16px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer">📐 Altezza triangolo</button>
+        <button onclick="trigMsg('Ho un piano inclinato, devo trovare linclinazione in gradi conoscendo laltezza e la base')" style="background:var(--teal-l);color:var(--teal-d);border:1px solid var(--teal);border-radius:16px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer">📏 Piano inclinato</button>
+        <button onclick="trigMsg('Devo trovare la quota di una tasca fresata su un piano inclinato')" style="background:var(--teal-l);color:var(--teal-d);border:1px solid var(--teal);border-radius:16px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer">🔧 Tasca su piano</button>
+        <button onclick="trigMsg('Devo calcolare il passo tra fori su una flangia circolare, ho il diametro e il numero di fori')" style="background:var(--teal-l);color:var(--teal-d);border:1px solid var(--teal);border-radius:16px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer">⭕ Passo fori flangia</button>
+        <button onclick="trigMsg('Devo trovare la minusa per il piano di una bugna e le sue inclinazioni')" style="background:var(--amber-l);color:var(--amber);border:1px solid #f5d9a0;border-radius:16px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer">🔩 Piano bugna</button>
+      </div>
+    </div>
+  </div>
+  <div class="chat-bar" id="trig-bar" style="display:none">
+    <button class="mic-btn" id="trig-mic-btn" onclick="toggleTrigMic()">🎤</button>
+    <input type="text" id="trig-in" placeholder="Descrivi il tuo calcolo..." onkeydown="if(event.key==='Enter')sendTrig()">
+    <button class="send-btn" onclick="sendTrig()">↑</button>
+  </div>
+</div>
+<div class="screen" id="s-cloud">
+  <div class="hdr">
+    <button class="back-btn" onclick="goBack()">Indietro</button>
+    <div class="hdr-title" style="margin-top:4px">☁️ Cloud soluzioni</div>
+    <div class="hdr-sub">Database condiviso — tutti gli operatori</div>
+    <input type="text" id="cloud-search" placeholder="🔍 Cerca problema, operatore..." style="margin-top:8px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;font-size:13px" oninput="filterCloud()">
+  </div>
+  <div id="cloud-list" style="padding-top:8px"></div>
+</div>
+
+<!-- DETTAGLIO -->
+<div class="screen" id="s-dettaglio">
+  <div class="hdr">
+    <button class="back-btn" onclick="goBack()">Indietro</button>
+    <div class="hdr-title" style="margin-top:4px">📄 Soluzione completa</div>
+  </div>
+  <div id="dettaglio-content" style="padding-top:8px"></div>
+</div>
+
+<!-- PROFILO -->
+<div class="screen" id="s-profilo">
+  <div class="hdr">
+    <button class="back-btn" onclick="goBack()">Indietro</button>
+    <div class="hdr-title" style="margin-top:4px">👤 Il mio profilo</div>
+  </div>
+  <div id="profilo-content" style="padding:12px"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="main-nav" style="display:none">
+  <button class="nav-btn active" id="nav-home" onclick="goNav('s-home',this)"><span class="nav-icon">🏠</span>Home</button>
+  <button class="nav-btn" id="nav-ai" onclick="goNav('s-ai',this)"><span class="nav-icon">🤖</span>AI</button>
+  <button class="nav-btn" id="nav-trig" onclick="goNav('s-trig',this)"><span class="nav-icon">📐</span>Trig</button>
+  <button class="nav-btn" id="nav-cloud" onclick="goNav('s-cloud',this);loadCloud()"><span class="nav-icon">☁️</span>Cloud</button>
+  <button class="nav-btn" id="nav-profilo" onclick="goNav('s-profilo',this);loadProfilo()"><span class="nav-icon">👤</span>Profilo</button>
+</nav>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+// ═══════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════
+const PROXY_URL    = "https://egla-proxy.rotaalessandro86.workers.dev";
+const WORKER_TOKEN = "EGLA_WORKER_2025_SECRET";
+const REG_CODE     = "EGLA2025";
+
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+let hist=[], turno='Mattino', currentUser=null, allCloudEntries=[];
+let currentDocId=null, lastProblem='', valutazione='';
+let recognition=null, feedbackRecognition=null, isRecording=false, isFeedbackRecording=false;
+
+const LS={
+  get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},
+  set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},
+  del:k=>{try{localStorage.removeItem(k)}catch(e){}}
+};
+
+function fdb(){ return window._db; }
+
+// ═══════════════════════════════════
+// PWA ICONS + MANIFEST — compatibile iOS e Android
+// ═══════════════════════════════════
+(function(){
+  // Genera icona 512x512
+  const c=document.createElement('canvas');c.width=512;c.height=512;
+  const ctx=c.getContext('2d');
+  // Sfondo blu
+  ctx.fillStyle='#1469C8';ctx.fillRect(0,0,512,512);
+  // Cerchio lamierino
+  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=8;
+  ctx.beginPath();ctx.arc(256,256,180,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.arc(256,256,140,0,Math.PI*2);ctx.stroke();
+  // Raggi
+  for(let i=0;i<24;i++){
+    const a=i*(Math.PI*2/24);
+    ctx.beginPath();
+    ctx.moveTo(256+Math.cos(a)*145,256+Math.sin(a)*145);
+    ctx.lineTo(256+Math.cos(a)*180,256+Math.sin(a)*180);
+    ctx.strokeStyle='rgba(255,255,255,0.4)';ctx.lineWidth=5;
+    ctx.stroke();
+  }
+  // Scritta EGLA
+  ctx.fillStyle='#2AA8A0';
+  ctx.font='bold 160px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('EG',256,210);
+  ctx.font='bold 100px Arial';
+  ctx.fillText('LA',256,330);
+  const ico=c.toDataURL('image/png');
+
+  // Apple touch icon — data URL diretto (funziona su Safari iOS)
+  document.getElementById('apple-icon').href=ico;
+  document.getElementById('splash-icon').href=ico;
+
+  // Manifest — usa data URL per compatibilità iOS
+  const mf={
+    name:'EGLA Problem Solver',
+    short_name:'EGLA',
+    description:'AI esperto stampi tranciatura',
+    start_url:window.location.href,
+    scope:window.location.origin+'/',
+    display:'standalone',
+    orientation:'portrait',
+    background_color:'#1469C8',
+    theme_color:'#1469C8',
+    icons:[
+      {src:ico,sizes:'192x192',type:'image/png'},
+      {src:ico,sizes:'512x512',type:'image/png',purpose:'any maskable'}
+    ]
+  };
+  const mfBlob=new Blob([JSON.stringify(mf)],{type:'application/manifest+json'});
+  document.getElementById('pwa-manifest').href=URL.createObjectURL(mfBlob);
+
+  // Install prompt Android
+  let dp=null;
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault();dp=e;
+    document.getElementById('install-banner').style.display='flex';
+  });
+  window.installApp=()=>{
+    if(dp){dp.prompt();dp.userChoice.then(()=>{dp=null;document.getElementById('install-banner').style.display='none';});}
+  };
+
+  // Mostra banner iOS manuale se siamo su Safari iPhone
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isInStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const isSafari=/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  if(isIOS && isSafari && !isInStandalone){
+    setTimeout(()=>{
+      document.getElementById('ios-banner').style.display='flex';
+    },3000);
+  }
+})();
+
+// ═══════════════════════════════════
+// NAV
+// ═══════════════════════════════════
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  hist.push(id);
+  const noNav=['s-splash','s-registrazione','s-login'];
+  document.getElementById('main-nav').style.display=noNav.includes(id)?'none':'flex';
+  document.getElementById('chat-bar').style.display=id==='s-ai'?'flex':'none';
+  document.getElementById('trig-bar').style.display=id==='s-trig'?'flex':'none';
+}
+function goBack(){
+  hist.pop();
+  const prev=hist.length?hist[hist.length-1]:'s-home';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(prev).classList.add('active');
+  const noNav=['s-splash','s-registrazione','s-login'];
+  document.getElementById('main-nav').style.display=noNav.includes(prev)?'none':'flex';
+  document.getElementById('chat-bar').style.display=prev==='s-ai'?'flex':'none';
+  document.getElementById('trig-bar').style.display=prev==='s-trig'?'flex':'none';
+}
+function goNav(id,btn){
+  goScreen(id);
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function goHome(){
+  goScreen('s-home');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-home').classList.add('active');
+  loadHomeCloud();
+}
+function selTurno(idx,t){
+  turno=t;
+  [0,1,2,3].forEach(i=>document.getElementById('t'+i).classList.remove('sel'));
+  document.getElementById('t'+idx).classList.add('sel');
+}
+
+// ═══════════════════════════════════
+// SANITIZE
+// ═══════════════════════════════════
+function sanitize(s,maxLen=200){
+  if(typeof s!=='string')return'';
+  return s.replace(/<[^>]*>/g,'').replace(/javascript:/gi,'').trim().substring(0,maxLen);
+}
+
+// ═══════════════════════════════════
+// REGISTRAZIONE
+// ═══════════════════════════════════
+async function doRegistrazione(){
+  const nome=sanitize(document.getElementById('r-nome').value.trim(),50);
+  const cognome=sanitize(document.getElementById('r-cognome').value.trim(),50);
+  const matricola=document.getElementById('r-matricola').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
+  const reparto=document.getElementById('r-reparto').value;
+  const mansione=document.getElementById('r-mansione').value;
+  const tel=sanitize(document.getElementById('r-tel').value.trim(),20);
+  const code=document.getElementById('r-code').value.trim();
+  const err=document.getElementById('r-error');
+  const showErr=msg=>{err.style.background='#FDECEA';err.style.borderColor='#f5c1c1';err.style.color='#C0392B';err.textContent=msg;err.style.display='block';};
+  if(!nome||!cognome||!matricola||!reparto||!mansione){showErr('Compila tutti i campi obbligatori (*)');return;}
+  if(code!==REG_CODE){showErr('Codice di registrazione non valido.');return;}
+  if(!/^EG-\d{1,4}$/.test(matricola)){showErr('Formato matricola non valido. Usa EG-1 fino a EG-9999');return;}
+  err.style.background='var(--teal-l)';err.style.borderColor='var(--teal)';err.style.color='var(--teal-d)';
+  err.textContent='⏳ Registrazione in corso...';err.style.display='block';
+  try{
+    const existing=await fdb().collection('users').doc(matricola).get();
+    if(existing.exists){showErr('Matricola '+matricola+' già registrata. Usa il login.');return;}
+    const userData={nome,cognome,matricola,reparto,mansione,tel,dataReg:new Date().toLocaleDateString('it-IT'),soluzioni:0};
+    await fdb().collection('users').doc(matricola).set(userData);
+    LS.set('egla:lastuser',matricola);
+    LS.set('egla:user:'+matricola,JSON.stringify(userData));
+    currentUser={id:matricola,...userData};
+    err.style.display='none';
+    enterApp();
+  }catch(e){showErr('Errore: '+e.message);}
+}
+
+// ═══════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════
+async function doLogin(){
+  const matricola=document.getElementById('l-matricola').value.trim().toUpperCase();
+  const err=document.getElementById('l-error');
+  const showErr=msg=>{err.style.background='#FDECEA';err.style.borderColor='#f5c1c1';err.style.color='#C0392B';err.textContent=msg;err.style.display='block';};
+  if(!matricola){showErr('Inserisci la tua matricola.');return;}
+  err.style.background='var(--teal-l)';err.style.borderColor='var(--teal)';err.style.color='var(--teal-d)';
+  err.textContent='⏳ Accesso...';err.style.display='block';
+  try{
+    const snap=await fdb().collection('users').doc(matricola).get();
+    if(!snap.exists){showErr('Matricola non trovata. Registrati prima.');return;}
+    currentUser={id:snap.id,...snap.data()};
+    LS.set('egla:lastuser',matricola);
+    LS.set('egla:user:'+matricola,JSON.stringify(snap.data()));
+    err.style.display='none';
+    enterApp();
+  }catch(e){showErr('Errore connessione: '+e.message);}
+}
+
+function enterApp(){
+  document.getElementById('op-info').textContent='Turno '+turno+' — '+currentUser.reparto;
+  document.getElementById('avatar-circle').textContent=(currentUser.nome[0]+currentUser.cognome[0]).toUpperCase();
+  document.getElementById('main-nav').style.display='flex';
+  hist=[];
+  goScreen('s-home');
+  loadHomeCloud();
+}
+
+function doLogout(){
+  currentUser=null;LS.del('egla:lastuser');
+  document.getElementById('main-nav').style.display='none';
+  hist=[];goScreen('s-login');
+}
+
+// ═══════════════════════════════════
+// CLOUD
+// ═══════════════════════════════════
+async function loadHomeCloud(){
+  const cont=document.getElementById('home-cloud-list');
+  cont.innerHTML='<div class="loading">⏳ Caricamento...</div>';
+  try{
+    const snap=await fdb().collection('soluzioni').orderBy('timestamp','desc').limit(3).get();
+    if(snap.empty){cont.innerHTML='<div class="empty-state">Nessuna soluzione ancora.<br>Sii il primo con AI Diagnostics!</div>';return;}
+    cont.innerHTML=snap.docs.map(d=>renderSolCard({id:d.id,...d.data()})).join('')+
+      `<div style="text-align:center;padding:4px 0 16px"><button class="btn-ghost" onclick="goNav('s-cloud',document.getElementById('nav-cloud'));loadCloud()">Vedi tutte →</button></div>`;
+  }catch(e){cont.innerHTML='<div class="empty-state">Errore caricamento cloud.</div>';}
+}
+
+async function loadCloud(){
+  const cont=document.getElementById('cloud-list');
+  cont.innerHTML='<div class="loading">⏳ Caricamento database...</div>';
+  try{
+    const snap=await fdb().collection('soluzioni').orderBy('timestamp','desc').limit(100).get();
+    allCloudEntries=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderCloudList(allCloudEntries);
+  }catch(e){cont.innerHTML='<div class="empty-state">Errore: '+e.message+'</div>';}
+}
+
+function renderCloudList(entries){
+  const cont=document.getElementById('cloud-list');
+  if(!entries.length){cont.innerHTML='<div class="empty-state">📭 Nessuna soluzione trovata.</div>';return;}
+  cont.innerHTML=entries.map(d=>renderSolCard(d)).join('');
+}
+
+function filterCloud(){
+  const q=document.getElementById('cloud-search').value.toLowerCase();
+  const f=allCloudEntries.filter(d=>(d.problema||'').toLowerCase().includes(q)||(d.operatore||'').toLowerCase().includes(q)||(d.reparto||'').toLowerCase().includes(q));
+  renderCloudList(f);
+}
+
+function renderSolCard(rec){
+  const ini=rec.operatore?rec.operatore.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase():'??';
+  const certColor=rec.certScore>=99?'#2E8B57':rec.certScore>=95?'#2AA8A0':rec.certScore>=85?'#C07000':'#5C7080';
+  const certIcon=rec.certScore>=99?'🏅':rec.certScore>=95?'✅':rec.certScore>=85?'🔍':'🧪';
+  const hasFeedback=rec.feedbackTesto?'<span style="color:var(--green);font-weight:700;font-size:10px">✍️ Feedback operatore presente</span>':'';
+  return `<div class="sol-card" onclick="mostraDettaglio('${rec.id}')">
+    <div class="sol-problema">❓ ${rec.problema||''}</div>
+    <div class="sol-preview">${(rec.soluzione||'').substring(0,110).replace(/\n/g,' ')}...</div>
+    <div class="sol-meta">
+      <div style="width:20px;height:20px;border-radius:50%;background:var(--teal);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ini}</div>
+      <span>${rec.operatore||'—'}</span>·<span>${rec.reparto||''}</span>
+      ${rec.certScore?`<span style="margin-left:auto;font-weight:700;color:${certColor}">${certIcon} ${rec.certScore}%</span>`:''}
+    </div>
+    ${hasFeedback?`<div style="margin-top:4px">${hasFeedback}</div>`:''}
+  </div>`;
+}
+
+async function mostraDettaglio(docId){
+  const cont=document.getElementById('dettaglio-content');
+  cont.innerHTML='<div class="loading">⏳</div>';
+  goScreen('s-dettaglio');
+  try{
+    const snap=await fdb().collection('soluzioni').doc(docId).get();
+    const rec=snap.data();
+    const certColor=rec.certScore>=99?'#2E8B57':rec.certScore>=95?'#2AA8A0':rec.certScore>=85?'#C07000':'#5C7080';
+    const valIcon=rec.feedbackValutazione==='si'?'✅ Soluzione confermata corretta':rec.feedbackValutazione==='parziale'?'🔶 Soluzione parzialmente corretta':rec.feedbackValutazione==='no'?'❌ Soluzione non corretta':'';
+    cont.innerHTML=`
+      <div class="detail-block"><div class="detail-label">Problema</div><div class="detail-text">${rec.problema}</div></div>
+      ${rec.certScore?`<div style="margin:0 12px 10px;background:${certColor}18;border:1.5px solid ${certColor};border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px">
+        <div style="font-size:26px">${rec.certScore>=99?'🏅':rec.certScore>=95?'✅':rec.certScore>=85?'🔍':'🧪'}</div>
+        <div><div style="font-size:10px;font-weight:700;color:${certColor};text-transform:uppercase">Certificazione EGLA AI</div>
+        <div style="font-size:24px;font-weight:900;color:${certColor}">${rec.certScore}%</div>
+        <div style="font-size:11px;color:${certColor};opacity:.8">Su ${rec.certCases||0} casi simili · ${rec.certConfirmed||0} confermati</div></div>
+      </div>`:''}
+      <div class="detail-block" style="border-left:4px solid var(--teal)"><div class="detail-label">Soluzione AI</div><div class="detail-text">${rec.soluzione}</div></div>
+      ${rec.feedbackTesto?`<div class="detail-block" style="border-left:4px solid var(--green)">
+        <div class="detail-label" style="color:var(--green)">✍️ Come l'ha risolto l'operatore</div>
+        <div class="detail-text">${rec.feedbackTesto}</div>
+        ${rec.feedbackTempo?`<div style="font-size:11px;color:var(--text-s);margin-top:6px">⏱ ${rec.feedbackTempo}</div>`:''}
+        ${valIcon?`<div style="font-size:12px;font-weight:600;margin-top:6px">${valIcon}</div>`:''}
+      </div>`:''}
+      <div class="detail-block" style="background:var(--teal-l);border-color:var(--teal)">
+        <div class="detail-label" style="color:var(--teal-d)">Operatore</div>
+        <div style="font-size:13px;color:var(--teal-d);font-weight:600">${rec.operatore||'—'} · ${rec.reparto||''}</div>
+        <div style="font-size:11px;color:var(--teal-d);margin-top:2px">${rec.data||''} ${rec.ora||''}</div>
+      </div>`;
+  }catch(e){cont.innerHTML='<div class="empty-state">Errore caricamento.</div>';}
+}
+
+// ═══════════════════════════════════
+// PROFILO
+// ═══════════════════════════════════
+async function loadProfilo(){
+  if(!currentUser)return;
+  let count=0;
+  try{const snap=await fdb().collection('soluzioni').where('matricola','==',currentUser.matricola).get();count=snap.size;}catch(e){}
+  document.getElementById('profilo-content').innerHTML=`
+    <div style="text-align:center;padding:20px 0 16px">
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--teal);color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">${(currentUser.nome[0]+currentUser.cognome[0]).toUpperCase()}</div>
+      <div style="font-size:18px;font-weight:700">${currentUser.nome} ${currentUser.cognome}</div>
+      <div style="font-size:13px;color:var(--text-s);margin-top:2px">${currentUser.mansione} · ${currentUser.reparto}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="profile-stat"><div class="profile-stat-val">${currentUser.matricola}</div><div class="profile-stat-lbl">Matricola</div></div>
+      <div class="profile-stat"><div class="profile-stat-val">${count}</div><div class="profile-stat-lbl">Soluzioni cloud</div></div>
+    </div>
+    <div class="card" style="margin:0 0 12px">
+      <div style="font-size:12px;color:var(--text-s);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.4px">Dati personali</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--silver-d)"><span style="color:var(--text-s)">Reparto</span><span style="font-weight:600">${currentUser.reparto}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--silver-d)"><span style="color:var(--text-s)">Mansione</span><span style="font-weight:600">${currentUser.mansione}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--silver-d)"><span style="color:var(--text-s)">Telefono</span><span style="font-weight:600">${currentUser.tel||'—'}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0"><span style="color:var(--text-s)">Registrato il</span><span style="font-weight:600">${currentUser.dataReg}</span></div>
+    </div>
+    <button class="btn btn-outline" onclick="doLogout()">🚪 Esci dall'account</button>`;
+}
+
+// ═══════════════════════════════════
+// CERTIFICAZIONE
+// ═══════════════════════════════════
+function tokenize(t){return t.toLowerCase().replace(/[^\w\s]/g,'').split(/\s+/).filter(w=>w.length>3);}
+function similarity(a,b){
+  const ta=new Set(tokenize(a)),tb=new Set(tokenize(b));
+  if(!ta.size||!tb.size)return 0;
+  let n=0;ta.forEach(t=>{if(tb.has(t))n++;});
+  return n/Math.max(ta.size,tb.size);
+}
+async function fetchSimilarCases(problem){
+  const cases=[];
+  try{
+    const snap=await fdb().collection('soluzioni').orderBy('timestamp','desc').limit(200).get();
+    snap.docs.forEach(d=>{
+      const rec=d.data();
+      const sim=similarity(problem,rec.problema||'');
+      if(sim>=0.2){
+        const boost=rec.feedbackValutazione==='si'?0.15:rec.feedbackValutazione==='parziale'?0.05:0;
+        cases.push({...rec,sim:Math.min(1,sim+boost)});
+      }
+    });
+  }catch(e){console.error('fetchSimilar:',e);}
+  return cases.sort((a,b)=>b.sim-a.sim);
+}
+function calcCertification(cases){
+  const n=cases.length;
+  const confirmed=cases.filter(c=>c.feedbackValutazione==='si').length;
+  let base=n===0?68:n===1?78:n===2?85:n===3?90:n<=5?94:n<=10?97:n<=20?98.5:99.9;
+  const confirmBoost=Math.min(3,confirmed*1.5);
+  let convBoost=0;
+  if(cases.length>=2){
+    let s=0,p=0;
+    for(let i=0;i<Math.min(cases.length,5);i++)
+      for(let j=i+1;j<Math.min(cases.length,5);j++){s+=similarity(cases[i].soluzione||'',cases[j].soluzione||'');p++;}
+    if(p>0)convBoost=(s/p)*4;
+  }
+  return{score:Math.round(Math.min(99.9,base+confirmBoost+convBoost)*10)/10,cases:n,confirmed};
+}
+function certBadgeHtml(cert){
+  const s=cert.score;
+  const color=s>=99?'#2E8B57':s>=95?'#2AA8A0':s>=85?'#C07000':'#5C7080';
+  const label=s>=99?'CERTIFICATA':s>=95?'VERIFICATA':s>=85?'CONFERMATA':'PRIMA ANALISI';
+  const icon=s>=99?'🏅':s>=95?'✅':s>=85?'🔍':'🧪';
+  return `<div style="background:${color}18;border:1.5px solid ${color};border-radius:10px;padding:10px 14px;margin-top:4px;display:flex;align-items:center;gap:12px;align-self:stretch">
+    <div style="font-size:28px">${icon}</div>
+    <div style="flex:1">
+      <div style="font-size:10px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:.6px">Soluzione ${label}</div>
+      <div style="font-size:22px;font-weight:900;color:${color};line-height:1.2">${s}%</div>
+      <div style="font-size:11px;color:${color};opacity:.85">${cert.cases} casi simili · ${cert.confirmed} confermati dagli operatori</div>
+    </div>
+    <div style="text-align:right"><div style="font-size:10px;color:${color};font-weight:700">EGLA</div><div style="font-size:9px;color:${color};opacity:.7">AI Certified</div></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════
+// AI CHAT
+// ═══════════════════════════════════
+function addMsg(text,role){
+  const c=document.getElementById('chat-messages');
+  const d=document.createElement('div');d.className='msg msg-'+role;d.textContent=text;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function addSavedNote(text){
+  const c=document.getElementById('chat-messages');
+  const d=document.createElement('div');d.className='msg-saved';d.textContent=text;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function addCertBadge(cert){
+  const c=document.getElementById('chat-messages');
+  const d=document.createElement('div');d.style.alignSelf='stretch';d.style.maxWidth='100%';
+  d.innerHTML=certBadgeHtml(cert);c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function addFeedbackPrompt(){
+  const c=document.getElementById('chat-messages');
+  const d=document.createElement('div');d.className='msg-feedback';
+  d.innerHTML=`<div style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:8px">✍️ Hai risolto il problema?</div>
+    <div style="font-size:12px;color:var(--text-s);margin-bottom:10px">Raccontaci come — aiuta i colleghi e migliora la certificazione AI</div>
+    <button onclick="apriFeedback()" style="background:var(--green);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;width:100%">✍️ Scrivi come hai risolto →</button>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function showTyping(){
+  const c=document.getElementById('chat-messages');
+  const d=document.createElement('div');d.className='msg msg-ai';
+  d.innerHTML='<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  c.appendChild(d);c.scrollTop=c.scrollHeight;return d;
+}
+async function callAI(problem,similar){
+  let ctx='';
+  if(similar.length>0){
+    ctx=`\n\nCASI GIÀ RISOLTI (${similar.length} casi simili):\n`;
+    similar.slice(0,5).forEach((c,i)=>{
+      ctx+=`\nCaso ${i+1} (somiglianza ${Math.round(c.sim*100)}%):\nProblema: ${c.problema}\nSoluzione: ${(c.soluzione||'').substring(0,200)}`;
+      if(c.feedbackTesto)ctx+=`\nCome risolto dall'operatore: ${c.feedbackTesto.substring(0,150)}`;
+      if(c.feedbackValutazione==='si')ctx+=`\n→ CONFERMATA CORRETTA`;
+      ctx+='\n';
+    });
+  }
+  const sys=`Sei un esperto di stampi di tranciatura per motori elettrici (rotori e statori) con 20 anni di esperienza.
+
+REGOLE:
+- Parla come un collega esperto che spiega a un operatore in officina
+- Frasi corte e dirette — max 2 righe per punto
+- Zero tecnicismi inutili
+- Numeri concreti (es. "regola a 0.05mm")
+- Mai frasi burocratiche
+${similar.length>0?'- Hai casi simili già risolti: usali come base.':'- Caso nuovo: dai la soluzione più pratica.'}
+
+Struttura SEMPRE:
+🔍 DIAGNOSI
+🔧 COSA FARE SUBITO
+📐 COSA CONTROLLARE
+🛡️ COME NON FARLO SUCCEDERE DI NUOVO
+${similar.length>0?'📊 CASI SIMILI':''}`;
+
+  const resp=await fetch(PROXY_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-App-Token':WORKER_TOKEN},
+    body:JSON.stringify({system:sys,messages:[{role:'user',content:similar.length>0?problem+ctx:problem}]})
+  });
+  if(!resp.ok){const e=await resp.json().catch(()=>({}));throw new Error(e.error?.message||'Errore proxy '+resp.status);}
+  return(await resp.json()).content[0].text;
+}
+async function saveToFirestore(problem,solution,cert){
+  if(!currentUser||!fdb())return null;
+  try{
+    const ref=await fdb().collection('soluzioni').add({
+      problema:problem,soluzione:solution,
+      certScore:cert.score,certCases:cert.cases,certConfirmed:cert.confirmed,
+      matricola:currentUser.matricola,
+      operatore:currentUser.nome+' '+currentUser.cognome,
+      reparto:currentUser.reparto,mansione:currentUser.mansione,
+      data:new Date().toLocaleDateString('it-IT'),
+      ora:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),
+      timestamp:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await fdb().collection('users').doc(currentUser.matricola).update({
+      soluzioni:firebase.firestore.FieldValue.increment(1)
+    });
+    return ref.id;
+  }catch(e){console.error('Firestore save:',e);return null;}
+}
+async function sendChat(){
+  const inp=document.getElementById('chat-in');
+  const msg=inp.value.trim();if(!msg)return;
+  inp.value='';lastProblem=msg;addMsg(msg,'user');
+  const t=showTyping();
+  try{
+    const similar=await fetchSimilarCases(msg);
+    const cert=calcCertification(similar);
+    const r=await callAI(msg,similar);
+    t.remove();addMsg(r,'ai');addCertBadge(cert);
+    currentDocId=await saveToFirestore(msg,r,cert);
+    if(currentDocId){
+      addSavedNote('☁️ Salvato nel cloud Firebase');
+      setTimeout(addFeedbackPrompt,2000);
+    }else{
+      addSavedNote('⚠️ Salvataggio cloud fallito — riprova');
+    }
+  }catch(e){t.remove();addMsg('⚠️ '+e.message,'ai');}
+}
+function quickMsg(msg){document.getElementById('chat-in').value=msg;sendChat();}
+
+// ═══════════════════════════════════
+// FEEDBACK
+// ═══════════════════════════════════
+function selValutazione(v){
+  valutazione=v;
+  ['si','parziale','no'].forEach(x=>{
+    const b=document.getElementById('v-'+x);
+    b.style.background='';b.style.borderColor='';b.style.color='';
+  });
+  const colors={si:'var(--green)',parziale:'var(--amber)',no:'var(--red)'};
+  const btn=document.getElementById('v-'+v);
+  btn.style.background=colors[v]+'22';btn.style.borderColor=colors[v];btn.style.color=colors[v];
+}
+function apriFeedback(){
+  document.getElementById('feedback-problema').textContent=lastProblem||'—';
+  document.getElementById('feedback-testo').value='';
+  document.getElementById('feedback-tempo').value='';
+  document.getElementById('feedback-transcript').style.display='none';
+  valutazione='';
+  ['si','parziale','no'].forEach(x=>{
+    const b=document.getElementById('v-'+x);
+    b.style.background='';b.style.borderColor='';b.style.color='';
+  });
+  goScreen('s-feedback');
+}
+async function salvaFeedback(){
+  const testo=document.getElementById('feedback-testo').value.trim();
+  const tempo=document.getElementById('feedback-tempo').value;
+  const err=document.getElementById('feedback-error');
+  if(!testo){err.textContent='Scrivi come hai risolto il problema.';err.style.display='block';return;}
+  if(!currentDocId){err.textContent='Errore: nessun problema attivo.';err.style.display='block';return;}
+  err.style.background='var(--teal-l)';err.style.borderColor='var(--teal)';err.style.color='var(--teal-d)';
+  err.textContent='⏳ Salvataggio...';err.style.display='block';
+  try{
+    await fdb().collection('soluzioni').doc(currentDocId).update({
+      feedbackTesto:sanitize(testo,1000),feedbackTempo:tempo||'',feedbackValutazione:valutazione||'',
+      feedbackData:new Date().toLocaleDateString('it-IT'),
+      feedbackOra:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})
+    });
+    err.style.display='none';currentDocId=null;
+    goHome();
+    setTimeout(()=>{
+      const c=document.getElementById('chat-messages');
+      const d=document.createElement('div');d.className='msg-saved';
+      d.textContent='✅ Feedback salvato nel cloud — grazie!';
+      c.appendChild(d);c.scrollTop=c.scrollHeight;
+    },500);
+  }catch(e){
+    err.style.background='#FDECEA';err.style.borderColor='#f5c1c1';err.style.color='#C0392B';
+    err.textContent='Errore: '+e.message;
+  }
+}
+
+// ═══════════════════════════════════
+// TRIGONOMETRIA
+// ═══════════════════════════════════
+let trigRecognition=null, isTrigRecording=false;
+
+function addTrigMsg(text,role){
+  const c=document.getElementById('trig-messages');
+  const d=document.createElement('div');d.className='msg msg-'+role;d.textContent=text;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function showTrigTyping(){
+  const c=document.getElementById('trig-messages');
+  const d=document.createElement('div');d.className='msg msg-ai';
+  d.innerHTML='<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  c.appendChild(d);c.scrollTop=c.scrollHeight;return d;
+}
+
+async function callTrigAI(problem){
+  const sys=`Sei un esperto di matematica applicata e trigonometria per lavorazioni meccaniche, fresatura, tornitura, attrezzeria e officina.
+
+Il tuo interlocutore è un operatore meccanico o attrezzista — non un matematico.
+
+REGOLE:
+- Identifica subito quale formula serve (seno, coseno, tangente, Pitagora, ecc.)
+- Mostra la formula in modo semplice, con lettere chiare
+- Se l'operatore ha dato dei valori numerici, esegui il calcolo completo e dai il risultato finale
+- Se mancano valori chiedi solo quello che serve
+- Usa esempi pratici da officina (quote, angoli, fori, piani, raggi, diametri)
+- Spiega PERCHÉ si usa quella formula — una riga basta
+- Se ci sono più metodi, mostra quello più semplice
+
+Struttura SEMPRE:
+📐 FORMULA DA USARE
+[nome formula + scrittura simbolica semplice]
+
+🔢 CALCOLO PASSO PER PASSO
+[sostituisci i valori e calcola — mostra ogni passaggio]
+
+✅ RISULTATO
+[valore finale con unità di misura]
+
+💡 NOTA PRATICA
+[un consiglio pratico per applicarlo in officina]`;
+
+  const resp=await fetch(PROXY_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-App-Token':WORKER_TOKEN},
+    body:JSON.stringify({system:sys,messages:[{role:'user',content:problem}]})
+  });
+  if(!resp.ok){const e=await resp.json().catch(()=>({}));throw new Error(e.error?.message||'Errore '+resp.status);}
+  return(await resp.json()).content[0].text;
+}
+
+async function sendTrig(){
+  const inp=document.getElementById('trig-in');
+  const msg=inp.value.trim();if(!msg)return;
+  inp.value='';addTrigMsg(msg,'user');
+  const t=showTrigTyping();
+  try{
+    const r=await callTrigAI(msg);
+    t.remove();addTrigMsg(r,'ai');
+  }catch(e){t.remove();addTrigMsg('⚠️ '+e.message,'ai');}
+}
+function trigMsg(msg){document.getElementById('trig-in').value=msg;sendTrig();}
+
+function toggleTrigMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('Riconoscimento vocale non supportato. Usa Chrome.');return;}
+  const btn=document.getElementById('trig-mic-btn');
+  if(isTrigRecording){trigRecognition&&trigRecognition.stop();isTrigRecording=false;btn.classList.remove('recording');btn.textContent='🎤';return;}
+  trigRecognition=new SR();trigRecognition.lang='it-IT';trigRecognition.interimResults=false;
+  trigRecognition.onresult=e=>{document.getElementById('trig-in').value=e.results[0][0].transcript;isTrigRecording=false;btn.classList.remove('recording');btn.textContent='🎤';};
+  trigRecognition.onerror=trigRecognition.onend=()=>{isTrigRecording=false;btn.classList.remove('recording');btn.textContent='🎤';};
+  trigRecognition.start();isTrigRecording=true;btn.classList.add('recording');btn.textContent='⏹';
+}
+function toggleMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('Riconoscimento vocale non supportato. Usa Chrome.');return;}
+  const btn=document.getElementById('mic-btn');
+  if(isRecording){recognition&&recognition.stop();isRecording=false;btn.classList.remove('recording');btn.textContent='🎤';return;}
+  recognition=new SR();recognition.lang='it-IT';recognition.interimResults=false;
+  recognition.onresult=e=>{document.getElementById('chat-in').value=e.results[0][0].transcript;isRecording=false;btn.classList.remove('recording');btn.textContent='🎤';};
+  recognition.onerror=recognition.onend=()=>{isRecording=false;btn.classList.remove('recording');btn.textContent='🎤';};
+  recognition.start();isRecording=true;btn.classList.add('recording');btn.textContent='⏹';
+}
+function toggleFeedbackMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('Riconoscimento vocale non supportato. Usa Chrome.');return;}
+  const lbl=document.getElementById('feedback-mic-label');
+  const tr=document.getElementById('feedback-transcript');
+  if(isFeedbackRecording){feedbackRecognition&&feedbackRecognition.stop();isFeedbackRecording=false;lbl.textContent='Inizia registrazione vocale';return;}
+  feedbackRecognition=new SR();feedbackRecognition.lang='it-IT';feedbackRecognition.interimResults=false;
+  feedbackRecognition.onresult=e=>{
+    const t=e.results[0][0].transcript;
+    document.getElementById('feedback-testo').value=t;
+    tr.textContent='🎤 Trascritto: "'+t+'"';tr.style.display='block';
+    isFeedbackRecording=false;lbl.textContent='Inizia registrazione vocale';
+  };
+  feedbackRecognition.onerror=feedbackRecognition.onend=()=>{isFeedbackRecording=false;lbl.textContent='Inizia registrazione vocale';};
+  feedbackRecognition.start();isFeedbackRecording=true;lbl.textContent='⏹ Tocca per fermare...';
+}
+
+// ═══════════════════════════════════
+// AVVIO — Firebase + init
+// ═══════════════════════════════════
+try{
+  if(!firebase.apps.length){
+    firebase.initializeApp({
+      apiKey:     "AIzaSyBgS3cPfzRPEMIrKWWuJQ4lCu-rnaBxhns",
+      authDomain: "app-egla.firebaseapp.com",
+      projectId:  "app-egla",
+      appId:      "1:913481889259:web:402cac55248644e22115ae"
+    });
+  }
+  window._db=firebase.firestore();
+  console.log('Firebase OK');
+}catch(e){
+  console.error('Firebase init error:',e);
+  window._db=null;
+}
+
+setTimeout(async()=>{
+  const lastUser=LS.get('egla:lastuser');
+  if(lastUser&&window._db){
+    try{
+      const snap=await window._db.collection('users').doc(lastUser).get();
+      if(snap.exists){
+        currentUser={id:snap.id,...snap.data()};
+        LS.set('egla:user:'+lastUser,JSON.stringify(snap.data()));
+        document.getElementById('l-matricola').value=lastUser;
+        goScreen('s-login');
+        return;
+      }
+    }catch(e){console.warn('Fetch user:',e);}
+  }
+  if(lastUser){
+    const cached=LS.get('egla:user:'+lastUser);
+    if(cached){
+      currentUser=JSON.parse(cached);
+      document.getElementById('l-matricola').value=lastUser;
+      goScreen('s-login');
+      return;
+    }
+  }
+  goScreen('s-registrazione');
+},1500);
+</script>
+</body>
+</html>
